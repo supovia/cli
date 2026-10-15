@@ -17,7 +17,7 @@ Requires Node.js 18 or newer.
 ## Quick start
 
 ```bash
-supovia login            # browser session or API key — your choice
+supovia login            # browser session, another device, or API key
 supovia websites list    # your support workspaces with their ids
 supovia conversations list -n 5
 ```
@@ -51,11 +51,12 @@ supovia signup --email founder@example.com --json
 
 ## Authentication
 
-There are two ways to authenticate, and one environment variable:
+There are three ways to authenticate, and one environment variable:
 
 ```bash
-supovia login              # on a terminal, asks: browser or API key
+supovia login              # on a terminal, asks: this browser, another device, or API key
 supovia login --browser    # browser flow via app.supovia.com
+supovia login --device     # approve the login from a phone or another computer
 supovia login --with-key   # masked prompt for an API key secret
 supovia logout             # clears the stored session and any stored key
 ```
@@ -63,7 +64,18 @@ supovia logout             # clears the stored session and any stored key
 `supovia login --browser` starts a temporary localhost server, opens your
 browser to app.supovia.com, and receives the session tokens on the redirect
 back. If the browser does not open, the login URL is printed so you can visit
-it by hand.
+it by hand. The same screen shows a one-time code too, so the login can also be
+approved from another device, as below.
+
+`supovia login --device` is for a terminal whose browser you cannot use: a
+remote desktop without copy and paste, an SSH session, a server. It prints a
+link, a QR code and a one-time code such as `WDJB-MJHT`. Scan the QR code with
+your phone, or open app.supovia.com/cli on any device where you are signed in
+to Supovia and type the code; check that the code matches the terminal and
+approve. The terminal logs itself in within a couple of seconds. Nothing is
+typed or pasted on the remote machine. The code works once and expires after
+ten minutes, and the session only ever travels encrypted to the terminal that
+asked for it.
 
 `supovia login --with-key` prompts (masked) for an API key secret created in
 the Supovia dashboard, verifies it with one authenticated request, and stores
@@ -81,7 +93,8 @@ Everything lands in `~/.supovia/`; `supovia logout` clears it (an exported
 
 Headless behavior is deterministic: with no credentials and no terminal, any
 command fails immediately with exit code 1 and instructions on stderr — the
-CLI never opens a browser from a non-interactive context. On a terminal, a
+CLI never opens a browser from a non-interactive context
+(`supovia login --device` still works there). On a terminal, a
 command run without credentials starts the browser login on its own.
 
 ## JSON output and errors
@@ -108,7 +121,7 @@ formats a single record for the terminal.
 ### Session
 
 ```bash
-supovia login    # browser flow or API key prompt; lands in ~/.supovia/
+supovia login    # browser, another device or API key; lands in ~/.supovia/
 supovia logout   # clear the stored session and any stored key
 supovia schema   # the whole command tree as JSON
 ```
@@ -199,6 +212,24 @@ supovia customers list                       # customers (--websiteId, --email, 
 supovia customers get <customerId>           # raw record
 supovia customers read <customerId>          # formatted profile
 ```
+
+### API keys
+
+A key authenticates a backend against one website: the backend sends the
+key's secret as `SUPOVIA_API_KEY`. Keys are managed with a browser session
+and an admin role (`supovia login --browser`); an API key cannot list, create
+or delete keys.
+
+```bash
+supovia keys list [--websiteId <id>]         # name, website, scopes, id; never a secret
+supovia keys add --name <name> --websiteId <id> [--scopes messages:write,conversations:read]
+supovia keys delete <keyId...>               # revokes the key immediately
+```
+
+`keys add` prints the secret exactly once and no command reads it back, so
+send it straight to your secret store. A new key gets every `:read` scope
+unless `--scopes` says otherwise, and adding the same name twice creates two
+keys.
 
 ### Skills
 

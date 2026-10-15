@@ -11,7 +11,9 @@ import {
   setRefreshTokenForSupoviaClient,
 } from '@supovia/client/refreshToken.js'
 
+import getApiUrl from './getApiUrl.js'
 import getAppUrl from './getAppUrl.js'
+import packageJson from './package.json' with { type: 'json' }
 import rehydrateSession from './rehydrateSession.js'
 import session from './sessionStore.js'
 
@@ -34,6 +36,7 @@ const resolveAuth = createEnsureAuth({
   envKeyName: ENV_KEY_NAME,
   binaryName: 'supovia',
   appUrl: getAppUrl(),
+  getApiUrl,
 })
 
 // Drops a browser session whose refresh token can no longer mint access
@@ -65,7 +68,15 @@ export default async function ensureAuth() {
   } else {
     // Interactive terminal with nothing stored: keep the pre-existing TTY
     // auto-login (headless invocations never reach here — resolveAuth threw).
-    await loginWithBrowser({ appUrl: getAppUrl(), session })
+    // It also offers a one-time code, so a terminal on a remote desktop can be
+    // logged in from a phone.
+    await loginWithBrowser({
+      appUrl: getAppUrl(),
+      getApiUrl,
+      binaryName: 'supovia',
+      version: packageJson.version,
+      session,
+    })
     await rehydrateSession()
     resolved = { mode: 'token', credential: session.getAccessToken() }
   }

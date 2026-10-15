@@ -9,6 +9,7 @@ import commander from 'commander'
 import conversationsCommand from './conversationsCommand.js'
 import customersCommand from './customersCommand.js'
 import docsCommand from './docsCommand.js'
+import keysCommand from './keysCommand.js'
 import loginCommand from './loginCommand.js'
 import logoutCommand from './logoutCommand.js'
 import messagesCommand from './messagesCommand.js'
@@ -31,6 +32,7 @@ export default function createProgram() {
     .addCommand(conversationsCommand())
     .addCommand(customersCommand())
     .addCommand(docsCommand())
+    .addCommand(keysCommand())
     .addCommand(loginCommand())
     .addCommand(logoutCommand())
     .addCommand(messagesCommand())
