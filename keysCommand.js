@@ -175,8 +175,10 @@ function keysCommand() {
       try {
         await ensureAuth()
 
-        // The API answers 200 with only the id for a key this organization
-        // does not have, so the deleted document's owner tells them apart.
+        // The API answers 404 for a key this organization does not have,
+        // which the client's delete resolves rather than throws, so only a
+        // deleted document carries its owner. A member who is not an
+        // administrator is refused with 403, which throws.
         const key = await deleteKey(keyId)
 
         if (key?.organizationId) {

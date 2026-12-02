@@ -3,6 +3,7 @@ import agentfirstLoginCommand from '@monorepool/agentfirst/loginCommand.js'
 import { setApiKeyForSupoviaClient } from '@supovia/client/apiKey.js'
 import getWebsites from '@supovia/client/getWebsites.js'
 
+import brand from './brand.js'
 import getApiUrl from './getApiUrl.js'
 import getAppUrl from './getAppUrl.js'
 import packageJson from './package.json' with { type: 'json' }
@@ -21,6 +22,7 @@ import session from './sessionStore.js'
 // command; the factory drops the secret again when it throws.
 export default function loginCommand() {
   return agentfirstLoginCommand({
+    ...brand,
     binaryName: 'supovia',
     appUrl: getAppUrl(),
     getApiUrl,
